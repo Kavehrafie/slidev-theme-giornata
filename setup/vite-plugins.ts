@@ -6,7 +6,8 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { parse } from 'yaml'
 
-const VIRTUAL_ID = 'virtual:giornata-events'
+const ARTWORKS_ID = 'virtual:giornata-artworks'
+const EVENTS_ID = 'virtual:giornata-events'
 
 // The slice of SlidevOptions this file needs (kept loose — the full type is
 // internal to @slidev/cli).
@@ -24,14 +25,15 @@ interface SlidevOptions {
 //      deck root; `false` disables context events entirely
 //   2. timeline.yml / timeline.yaml at the deck root (default)
 export default function giornataVitePlugins(options: SlidevOptions): Plugin[] {
+  const resolve = (rel: string) => path.resolve(options.userRoot, rel)
   return [
     {
       name: 'giornata:timeline-events',
       resolveId(id) {
-        if (id === VIRTUAL_ID) return '\0' + VIRTUAL_ID
+        if (id === EVENTS_ID) return '\0' + EVENTS_ID
       },
       load(id) {
-        if (id !== '\0' + VIRTUAL_ID) return
+        if (id !== '\0' + EVENTS_ID) return
 
         const fromHeadmatter = options.data?.headmatter?.timeline_yml
         if (fromHeadmatter === false) return 'export default []'
@@ -56,6 +58,33 @@ export default function giornataVitePlugins(options: SlidevOptions): Plugin[] {
         // the file is a flat list; anything else degrades to "no events"
         const entries = parse(fs.readFileSync(file, 'utf-8'))
         return `export default ${JSON.stringify(Array.isArray(entries) ? entries : [])}`
+      },
+    },
+    {
+      name: 'giornata:artworks',
+      resolveId(id) {
+        if (id === ARTWORKS_ID) return '\0' + ARTWORKS_ID
+      },
+      load(id) {
+        if (id !== '\0' + ARTWORKS_ID) return
+
+        const read = (rel: string): Record<string, unknown> => {
+          const file = resolve(rel)
+          if (!fs.existsSync(file)) return {}
+          this.addWatchFile(file)
+          try {
+            const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'))
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {}
+          } catch (error) {
+            console.warn(`[giornata] ${rel}: ${(error as Error).message} -- ignored`)
+            return {}
+          }
+        }
+
+        return `export default ${JSON.stringify({
+          urls: read('_shared/slidev-urls.json'),
+          catalog: read('_shared/artworks.json')
+        })}`
       },
     },
   ]

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A [Slidev](https://sli.dev/) theme forked from `slidev-theme-neversink` (by gureckis), rebranded to **Giornata** for art history courses (e.g. AR1205). Decks consume it via `theme: giornata`. `AGENTS.md` is the source of truth for project context — read it for details not covered here.
+A [Slidev](https://sli.dev/) theme forked from `slidev-theme-neversink` (by gureckis), rebranded to **Giornata** for art history courses (e.g. AR1205). Decks consume it via `theme: giornata`, or via a `theme: ./theme` symlink when staged by forgehand. `AGENTS.md` is the source of truth for project context — read it for details not covered here, including the forgehand integration and user working rules.
 
 ## Commands (bun only)
 
@@ -104,6 +104,15 @@ To add more persistent chrome (e.g., brand watermark, progress indicator), exten
 - `session_placement` — corner placement of the session chip (`tr`/`tl`/`br`/`bl`/`false`); per-slide wins, deck-level falls back, hardcoded default last.
 
 Renaming any of these breaks old decks (accepted — clean break, no compat aliases).
+
+## Forgehand integration (see `AGENTS.md` for full detail)
+
+Anytype collection **giornata** holds the reviewed integration instructions. In the workbench (`~/Documents/workbench/forgehand.toml`), `[slidev.publish].theme_path` points at this repo; `forgehand slidev build|export` symlinks `target/slidev/<deploy-name>/theme` here, injects `theme: ./theme`, copies `_shared/slidev-urls.json` and `_shared/artworks.json`, and installs this repo's runtime dependencies once before Slidev.
+
+- Generated `components/Artwork.vue` puts `:data-morph-id="props.id"` on `<figure>`; keep `global-top.vue`'s `[data-morph-id]` → `<img>` → `view-transition-name: artwork-<id>` lookup intact.
+- `styles/artwork.css` styles `.artwork-figure`, `figcaption`, and `.artwork-missing` with `--giornata-*` tokens; it is imported from `styles/index.ts`.
+- Media comes from `https://mc-8qv1r2iok7.bunny.run/<prefix>/<id>.webp` (imgopt `box_.../q_85` crops); never reference bare `kavehrafie.com`. Publication is Cloudflare Workers Static Assets, with optional per-deck Turnstile (`slides.human_check: true`).
+- Working rules: restart `bun dev` after `vite.config.ts` edits; no unrequested `docs/` edits or `bun build`; ask the user to verify visual fixes in-browser (no Playwright probes); `http://localhost:3030/__mcp` is the sanctioned deck-inspection channel.
 
 ## Conventions
 

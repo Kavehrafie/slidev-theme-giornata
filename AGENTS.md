@@ -3,7 +3,7 @@
 ## Project
 
 - [Slidev](https://sli.dev/) theme forked from `slidev-theme-neversink` (by gureckis), rebranded to **Giornata** and developed for the owner's art history courses (e.g. AR1205).
-- Once renamed, decks consume it via `theme: giornata` per Slidev theme convention.
+- Once renamed, decks consume it via `theme: giornata` per Slidev theme convention; forgehand-staged decks consume this same repo through a `theme: ./theme` symlink (see "Forgehand integration" below).
 - Reference consumer: `~/Documents/work_station/2026-nwp-AR1205/packages/slides` (previous-year decks, used to validate theme changes; will be migrated to the new API — clean break, no compat aliases).
 
 ## Commands (bun only — use `bun install`, `bun run <script>` / `bun <script>`)
@@ -45,6 +45,23 @@ The rebrand is done; the public API surface is:
 - Public API changes (layouts, components, schemes, frontmatter keys, `layoutHelper.ts` exports) ⇒ update VitePress docs in `docs/` and regenerate screenshots (`bun screenshot`).
 - Markdown decks are formatted with Prettier + `prettier-plugin-slidev`.
 - Course-deck conventions to stay compatible with (see previous-year package): entry decks `slides.<course>.md`, weekly pages `pages/<course>/w<week><weekday>.md`, hotlinked images (Cloudinary/Wikimedia) captioned via `markdown-it-implicit-figures`, deck-level overrides via `layouts/`, `components/`, `styles/`.
+
+## Forgehand integration (2026-12-27)
+
+`forgehand` lives at `~/Documents/dev/forgehand` and the academic workbench at `~/Documents/workbench`. Anytype collection **giornata** (`bafyreidru6gigf4rt4ke5cnljtvtv4uoiqlykv3gp4aygsfho2n6j34deq`) holds the review and exact step-by-step instructions for this integration; read those pages before changing the contract.
+
+- **How staging consumes this repo.** `[slidev.publish].theme_path = "/home/tg/Documents/dev/slidev-theme-giornata"` in workbench `forgehand.toml` makes `forgehand slidev build|export` symlink `target/slidev/<deploy-name>/theme` → this directory, inject `theme: ./theme` into staged `slides.md` frontmatter, and write a staged `package.json` from this repo's `dependencies` plus `@slidev/cli` and `playwright-chromium`. `npm install` runs once before Slidev commands if `node_modules` is absent. Edits here appear on the next build without copying.
+- **Staged inputs the theme should expect.** `target/slidev/<deploy-name>/_shared/slidev-urls.json` maps artwork IDs to `{url, crops}` on the canonical host `https://mc-8qv1r2iok7.bunny.run/<prefix>/<id>.webp` (imgopt `box_.../q_85` crop URLs); `_shared/artworks.json` holds captions. Slides never hardcode CDN domains, and bare `https://kavehrafie.com` is forbidden (apex serves a `*.github.io` certificate → `ERR_CERT_COMMON_NAME_INVALID`).
+- **Artwork morph contract.** forgehand's generated `components/Artwork.vue` emits `:data-morph-id="props.id"` on `<figure>` and `:id="artwork-<id>..."`. `global-top.vue` already resolves `[data-morph-id]` to the `<img>` and stamps `view-transition-name: artwork-<id>` for `transition: view-transition` decks; do not break that attribute lookup.
+- **Artwork CSS contract.** `styles/artwork.css` styles `.artwork-figure`, its `img`/`figcaption`, and `.artwork-missing`, and is imported from `styles/index.ts` after `./base.css` using `--giornata-*` tokens.
+- **Publication target.** `forgehand slidev build|deploy|export <manifest-id>` publishes staged decks to Cloudflare Workers Static Assets (empty `public/_redirects`, `not_found_handling: "single-page-application"`, optional Turnstile `worker.js` with `assets.run_worker_first: true` when `slides.human_check: true`). Vercel remains the docs/example deployment target; theme runtime code must stay browser-safe, with `yaml` and Node/fs usage build-time-only as before.
+
+## Agent working rules (from user memories)
+
+- `vite.config.ts` changes do not hot-reload markdown-it plugins; ask the user to ctrl-c and restart `bun dev` after editing it.
+- Do not proactively edit `docs/` or run `bun build` without explicit authorization; ask first.
+- After any CSS or visual fix, ask the user to verify it in-browser; do not run Playwright probes against their dev server.
+- `http://localhost:3030/__mcp` is the user-sanctioned channel for inspecting the running deck.
 
 ## Pitfalls
 

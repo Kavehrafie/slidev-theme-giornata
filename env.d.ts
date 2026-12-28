@@ -30,6 +30,14 @@ declare module 'virtual:giornata-events' {
   export default deckEvents
 }
 
+declare module 'virtual:giornata-artworks' {
+  const artworks: {
+    urls: Record<string, { url: string, crops?: Record<string, string> }>,
+    catalog: Record<string, {caption_short?: string, caption_full?: string}>
+  }
+  export default artworks
+}
+
 // These markdown-it plugins ship no type declarations. Type them as upstream
 // markdown-it plugins so they are compatible with the `md.use(...)` calls in
 // vite.config.ts (where `md` is cast to upstream `MarkdownIt` — see note there).
