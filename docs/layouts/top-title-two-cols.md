@@ -14,6 +14,7 @@ A default slot is provided for content that appears before a named slot. This co
 
 - `layout: top-title-two-cols` (required).
 - `color:` (optional) can be any of the [color scheme](/colors) options. If not provided, the default color is `light`.
+- `colorScope:` (optional) decides what the `color` scheme paints — same contract as [`top-title`](/layouts/top-title). `band` (default) colors only the title band; `slide` colors the whole slide and steps the title band to the scheme's secondary tone with a hairline border.
 - `columns:` (optional) gives the width to the left and right column. The default value is `is-one-half`. As described above, the slide is divided into 12 column units. With <code>columns: is-1-11</code> the left column is 1/12 wide and the the right columns is 11/12 wide. The component admits a short hand of only specifying the left column (<code>columns: is-1</code> does the same thing). Here is a full list of the available shorthands:
 
 <div class="ml-auto mr-aut w-full">

@@ -25,7 +25,6 @@ const text = computed(() => {
   <figure
     :id="`artwork-${props.id}${props.crop ? '-' + props.crop : ''}`"
     :data-morph-id="props.id"
-    class="artwork-figure"
   >
     <img v-if="src" :src="src" :alt="art?.caption_short || props.id">
     <p v-else class="g-c-warning text-center">

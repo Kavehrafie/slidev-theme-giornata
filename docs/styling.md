@@ -184,13 +184,13 @@ If you want to fade out a bullet as you step through, add the `class='g-c-fader'
 ## References
 
 Including references often you want to include them but have them fade a bit relative to the main content of the tslide for this `g-c-cite` is useful as it
-applies a smaller, italic, and gray color to the text.
+applies a smaller, italic style in the scheme's muted tone (`--giornata-muted-color`, see [Colors](/colors#text-hierarchy)) to the text.
 
 ```css
 .g-c-cite {
   font-size: 0.75em;
   font-style: italic;
-  @apply text-gray-400;
+  color: var(--giornata-muted-color);
 }
 ```
 

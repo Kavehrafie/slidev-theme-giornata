@@ -22,9 +22,13 @@
 html.dark {
   --giornata-l-bg: 0.42;
   --giornata-l-bg-code: 0.32;
+  --giornata-l-heading: 0.92;
   --giornata-l-text: 0.94;
+  --giornata-l-muted: 0.74;
   --giornata-l-border: 0.74;
   --giornata-l-admon-border: 0.65;
+  /* headings on a dark background ramp darker toward h6, not lighter */
+  --giornata-heading-step: -0.04;
 }
 
 /* =============================================================================
@@ -37,8 +41,10 @@ html.dark .g-c-wh-scheme {
   --giornata-bg-color: oklch(0.21 0.02 250); /* slate-800 */
   --giornata-bg-code-color: oklch(0.3 0.02 250); /* slate-700 */
   --giornata-fg-code-color: oklch(0.88 0.02 250); /* slate-200 */
+  --giornata-heading-color: oklch(0.95 0.01 250);
   --giornata-fg-color: oklch(0.88 0.02 250);
   --giornata-text-color: oklch(0.88 0.02 250);
+  --giornata-muted-color: oklch(0.7 0.02 250); /* slate-400-ish */
   --giornata-border-color: oklch(0.8 0.02 250); /* slate-300 */
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.21 0.02 250);
@@ -52,8 +58,10 @@ html.dark .g-c-bk-scheme {
   --giornata-bg-color: oklch(0 0 0);
   --giornata-bg-code-color: oklch(0.2 0 0); /* gray-800 */
   --giornata-fg-code-color: oklch(0.95 0 0); /* gray-100 */
+  --giornata-heading-color: oklch(1 0 0);
   --giornata-fg-color: oklch(0.95 0 0);
   --giornata-text-color: oklch(0.95 0 0);
+  --giornata-muted-color: oklch(0.7 0 0); /* gray-400 */
   --giornata-border-color: oklch(0.7 0 0); /* gray-400 */
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.13 0 0); /* gray-900 */
@@ -67,8 +75,10 @@ html.dark .g-c-dk-scheme {
   --giornata-bg-color: oklch(0.3 0 0); /* gray-700 */
   --giornata-bg-code-color: oklch(0.39 0 0); /* gray-600 */
   --giornata-fg-code-color: oklch(0.98 0 0); /* gray-50 */
+  --giornata-heading-color: oklch(0.98 0 0);
   --giornata-fg-color: oklch(0.95 0 0);
   --giornata-text-color: oklch(0.95 0 0);
+  --giornata-muted-color: oklch(0.7 0 0);
   --giornata-border-color: oklch(0.87 0 0); /* gray-300 */
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.3 0 0);
@@ -82,8 +92,10 @@ html.dark .g-c-lt-scheme {
   --giornata-bg-color: oklch(0.3 0 0);
   --giornata-bg-code-color: oklch(0.39 0 0);
   --giornata-fg-code-color: oklch(0.98 0 0);
+  --giornata-heading-color: oklch(0.95 0 0);
   --giornata-fg-color: oklch(0.9 0 0);
   --giornata-text-color: oklch(0.9 0 0);
+  --giornata-muted-color: oklch(0.68 0 0);
   --giornata-border-color: oklch(0.87 0 0);
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.3 0 0);
@@ -97,8 +109,10 @@ html.dark .g-c-nv-scheme {
   --giornata-bg-color: oklch(0.21 0.02 220);
   --giornata-bg-code-color: oklch(0.29 0.02 220);
   --giornata-fg-code-color: oklch(0.9 0 0);
+  --giornata-heading-color: oklch(0.97 0 0);
   --giornata-fg-color: oklch(0.87 0 0);
   --giornata-text-color: oklch(0.87 0 0);
+  --giornata-muted-color: oklch(0.7 0 0);
   --giornata-border-color: oklch(0.7 0 0);
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.21 0.02 220);
@@ -112,8 +126,10 @@ html.dark .g-c-nv-lt-scheme {
   --giornata-bg-color: oklch(0.28 0.02 220);
   --giornata-bg-code-color: oklch(0.36 0.02 220);
   --giornata-fg-code-color: oklch(0.9 0 0);
+  --giornata-heading-color: oklch(0.97 0 0);
   --giornata-fg-color: oklch(0.87 0 0);
   --giornata-text-color: oklch(0.87 0 0);
+  --giornata-muted-color: oklch(0.7 0 0);
   --giornata-border-color: oklch(0.7 0 0);
   --giornata-highlight-color: var(--giornata-mode-accent-color);
   --giornata-admon-bg-color: oklch(0.28 0.02 220);

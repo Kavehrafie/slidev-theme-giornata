@@ -87,11 +87,36 @@ const generateColors = (prefixes: string[], colors: string[], values: number[]):
 // (e.g. 'var(--giornata-l-regular-bg)') so the same scheme can retune for
 // dark mode via cascade. `hueMode` selects whether the hue gets the mode
 // offset applied (text/border/accent) or stays on the scheme's primary hue.
-const oklch = (L: number | string, C: number, hueMode: 'primary' | 'text' | 'border') => {
+const oklch = (L: number | string, C: number, hueMode: 'primary' | 'text' | 'heading' | 'border') => {
   const hueVar = '--giornata-scheme-hue'
   if (hueMode === 'primary') return `oklch(${L} ${C} var(${hueVar}))`
-  const offsetVar = hueMode === 'text' ? '--giornata-mode-text-offset' : '--giornata-mode-border-offset'
+  const offsetVar =
+    hueMode === 'text'
+      ? '--giornata-mode-text-offset'
+      : hueMode === 'heading'
+        ? '--giornata-mode-heading-offset'
+        : '--giornata-mode-border-offset'
   return `oklch(${L} ${C} calc(var(${hueVar}) + var(${offsetVar})))`
+}
+
+// Heading ramp — h1→h6 derived from the scheme's --giornata-heading-color by
+// CSS relative color syntax: value steps per level (toward lower contrast,
+// i.e. lighter on light backgrounds / darker on dark ones — the sign of
+// --giornata-heading-step flips) and chroma eases off so smaller headings
+// sit back. Injected into every scheme by addScheme() because a var()
+// reference resolves on the element where it is declared — a :root-level
+// ramp would freeze to the root scheme instead of following the slide's.
+const headingRamp = {
+  '--giornata-h1-color': 'oklch(from var(--giornata-heading-color) calc(L - var(--giornata-heading-step)) C H)',
+  '--giornata-h2-color': 'var(--giornata-heading-color)',
+  '--giornata-h3-color':
+    'oklch(from var(--giornata-heading-color) calc(L + var(--giornata-heading-step)) calc(C * 0.95) H)',
+  '--giornata-h4-color':
+    'oklch(from var(--giornata-heading-color) calc(L + var(--giornata-heading-step) * 2) calc(C * 0.9) H)',
+  '--giornata-h5-color':
+    'oklch(from var(--giornata-heading-color) calc(L + var(--giornata-heading-step) * 3) calc(C * 0.85) H)',
+  '--giornata-h6-color':
+    'oklch(from var(--giornata-heading-color) calc(L + var(--giornata-heading-step) * 4) calc(C * 0.8) H)',
 }
 
 const generate_color_schemes = () => {
@@ -99,18 +124,27 @@ const generate_color_schemes = () => {
   const classes: string[] = []
 
   const addScheme = (longName: string, shortName: string, styles: Record<string, string>) => {
-    schemes.push([longName, styles])
-    schemes.push([shortName, styles])
+    const withRamp = { ...headingRamp, ...styles }
+    schemes.push([longName, withRamp])
+    schemes.push([shortName, withRamp])
     classes.push(longName, shortName)
   }
 
   // Base schemes — no meaningful hue, kept as plain neutrals.
+  // Every scheme defines the same var set so layouts can bind
+  // --giornata-heading-color / --giornata-text-color / --giornata-muted-color
+  // without caring which scheme is active. Dark-background schemes set a
+  // negative --giornata-heading-step so the h1→h6 ramp darkens instead of
+  // lightening (the :root default assumes a light background).
   addScheme('giornata-black-scheme', 'g-c-bk-scheme', {
+    '--giornata-heading-step': '-0.04',
     '--giornata-bg-color': colors['black'],
     '--giornata-bg-code-color': colors['gray'][600],
     '--giornata-fg-code-color': colors['white'],
+    '--giornata-heading-color': colors['white'],
     '--giornata-fg-color': colors['white'],
     '--giornata-text-color': colors['white'],
+    '--giornata-muted-color': colors['gray'][400],
     '--giornata-border-color': colors['white'],
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': colors['black'],
@@ -122,8 +156,10 @@ const generate_color_schemes = () => {
     '--giornata-bg-color': colors['white'],
     '--giornata-bg-code-color': colors['gray'][100],
     '--giornata-fg-code-color': colors['black'],
+    '--giornata-heading-color': colors['gray'][900],
     '--giornata-fg-color': colors['black'],
     '--giornata-text-color': colors['black'],
+    '--giornata-muted-color': colors['gray'][500],
     '--giornata-border-color': colors['gray'][950],
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': colors['white'],
@@ -132,11 +168,14 @@ const generate_color_schemes = () => {
   })
 
   addScheme('giornata-dark-scheme', 'g-c-dk-scheme', {
+    '--giornata-heading-step': '-0.04',
     '--giornata-bg-color': colors['gray'][800],
     '--giornata-bg-code-color': colors['gray'][600],
     '--giornata-fg-code-color': colors['white'],
+    '--giornata-heading-color': colors['gray'][100],
     '--giornata-fg-color': colors['gray'][100],
     '--giornata-text-color': colors['gray'][100],
+    '--giornata-muted-color': colors['gray'][400],
     '--giornata-border-color': colors['gray'][100],
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': colors['gray'][800],
@@ -148,8 +187,10 @@ const generate_color_schemes = () => {
     '--giornata-bg-color': colors['gray'][100],
     '--giornata-bg-code-color': colors['gray'][200],
     '--giornata-fg-code-color': colors['gray'][800],
+    '--giornata-heading-color': colors['gray'][800],
     '--giornata-fg-color': colors['gray'][800],
     '--giornata-text-color': colors['gray'][800],
+    '--giornata-muted-color': colors['gray'][500],
     '--giornata-border-color': colors['gray'][800],
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': colors['gray'][100],
@@ -159,11 +200,14 @@ const generate_color_schemes = () => {
 
   // Navy — brand color, kept as a token reference (not hue-derived).
   addScheme('giornata-navy-scheme', 'g-c-nv-scheme', {
+    '--giornata-heading-step': '-0.04',
     '--giornata-bg-color': 'var(--giornata-navy)',
     '--giornata-bg-code-color': colors['gray'][200],
     '--giornata-fg-code-color': colors['gray'][800],
+    '--giornata-heading-color': colors['white'],
     '--giornata-fg-color': colors['gray'][300],
     '--giornata-text-color': colors['gray'][300],
+    '--giornata-muted-color': colors['gray'][400],
     '--giornata-border-color': colors['gray'][300],
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': 'var(--giornata-navy)',
@@ -175,8 +219,10 @@ const generate_color_schemes = () => {
     '--giornata-bg-color': colors['gray'][50],
     '--giornata-bg-code-color': colors['gray'][400],
     '--giornata-fg-code-color': colors['gray'][50],
+    '--giornata-heading-color': 'var(--giornata-navy)',
     '--giornata-fg-color': 'var(--giornata-navy)',
     '--giornata-text-color': 'var(--giornata-navy)',
+    '--giornata-muted-color': colors['gray'][500],
     '--giornata-border-color': 'var(--giornata-navy)',
     '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
     '--giornata-admon-bg-color': colors['gray'][50],
@@ -189,22 +235,35 @@ const generate_color_schemes = () => {
   // light tinted bg with dark text; in dark mode (html.dark) the same L-target
   // vars are overridden to yield a dark saturated bg with light text.
   // No separate -light variants needed.
+  //
+  // Three text levels on the scheme hue:
+  //   heading  full chroma, hue + mode HEADING offset — h1–h6 (ramp above)
+  //   text     chroma * 0.6, hue + mode TEXT offset    — body copy (≈ {color}-900)
+  //   muted    chroma * 0.4, lighter L, text offset    — captions, cites
+  // Headings follow the heading/accent offset so every color-mode moves
+  // them (analogous +30°, triadic +120°); body and muted text keep the
+  // text offset so reading copy never goes off-hue. Chroma is a multiple of
+  // the scheme's own chroma, so the neutral family stays neutral.
   for (const [colorName, { hue, chroma, short: shortColor }] of Object.entries(schemeHues)) {
     const c = chroma // baseline chroma
     const cSoft = chroma * 0.7 // softer chroma for borders / large fills
+    const cText = chroma * 0.6 // body text — tinted dark, readable in long form
+    const cMuted = chroma * 0.4 // muted text — captions / secondary
 
     addScheme(`giornata-${colorName}-scheme`, `g-c-${shortColor}-scheme`, {
       '--giornata-scheme-hue': String(hue),
       '--giornata-bg-color': oklch('var(--giornata-l-bg)', c, 'primary'),
       '--giornata-bg-code-color': oklch('var(--giornata-l-bg-code)', c * 0.9, 'primary'),
-      '--giornata-fg-code-color': oklch('var(--giornata-l-text)', 0.01, 'primary'),
-      '--giornata-fg-color': oklch('var(--giornata-l-text)', 0.01, 'text'),
-      '--giornata-text-color': oklch('var(--giornata-l-text)', 0.01, 'text'),
+      '--giornata-fg-code-color': oklch('var(--giornata-l-text)', c, 'primary'),
+      '--giornata-heading-color': oklch('var(--giornata-l-heading)', c, 'heading'),
+      '--giornata-fg-color': oklch('var(--giornata-l-text)', cText, 'text'),
+      '--giornata-text-color': oklch('var(--giornata-l-text)', cText, 'text'),
+      '--giornata-muted-color': oklch('var(--giornata-l-muted)', cMuted, 'text'),
       '--giornata-border-color': oklch('var(--giornata-l-border)', cSoft, 'border'),
       '--giornata-highlight-color': 'var(--giornata-mode-accent-color)',
       '--giornata-admon-bg-color': oklch('var(--giornata-l-bg)', c, 'primary'),
       '--giornata-admon-border-color': oklch('var(--giornata-l-admon-border)', cSoft, 'border'),
-      '--giornata-admon-text-color': oklch('var(--giornata-l-text)', 0.01, 'text'),
+      '--giornata-admon-text-color': oklch('var(--giornata-l-text)', cText, 'text'),
     })
   }
 

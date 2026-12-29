@@ -69,7 +69,7 @@ export default function giornataVitePlugins(options: SlidevOptions): Plugin[] {
         if (id !== '\0' + ARTWORKS_ID) return
 
         const read = (rel: string): Record<string, unknown> => {
-          const file = resolve(rel)
+          const file = path.resolve(process.env.GIORNATA_SHARED_DIR || resolve('_shared'), rel)
           if (!fs.existsSync(file)) return {}
           this.addWatchFile(file)
           try {
@@ -82,8 +82,8 @@ export default function giornataVitePlugins(options: SlidevOptions): Plugin[] {
         }
 
         return `export default ${JSON.stringify({
-          urls: read('_shared/slidev-urls.json'),
-          catalog: read('_shared/artworks.json')
+          urls: read('slidev-urls.json'),
+          catalog: read('artworks.json')
         })}`
       },
     },

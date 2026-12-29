@@ -45,10 +45,19 @@
   --giornata-navy: oklch(0.385 0.014 220);
 
   /* color_mode defaults (no mode class = mono).
-     Schemes read these offsets when computing text/border/accent colors. */
+     Schemes read these offsets when computing text/heading/border/accent
+     colors. Heading shares the accent rotation; text stays on the scheme
+     hue unless the mode says otherwise (complement). */
   --giornata-mode-text-offset: 0;
+  --giornata-mode-heading-offset: 0;
   --giornata-mode-border-offset: 0;
   --giornata-mode-accent-color: var(--giornata-accent);
+
+  /* heading ramp — how far each h1→h6 level steps in OKLCH lightness from
+     --giornata-heading-color (h1 one step stronger, h6 four steps softer).
+     Positive = lighter for smaller headings (light backgrounds);
+     html.dark and the dark base schemes flip the sign. */
+  --giornata-heading-step: 0.04;
 
   /* scheme-hue fallback — base schemes (black/white/dark/light/navy) don't
      set their own hue, so without a default the mode classes' rotated
@@ -61,10 +70,13 @@
      retunes every scheme at once. In light mode (here), the targets produce
      a light tinted bg with dark text. In dark mode, html.dark overrides
      them to produce a dark saturated bg with light text. No separate
-     -light variants needed. */
+     -light variants needed. Heading sits a touch above body text so
+     full-chroma headings stay crisp; muted sits well above both. */
   --giornata-l-bg: 0.97;
   --giornata-l-bg-code: 0.92;
+  --giornata-l-heading: 0.40;
   --giornata-l-text: 0.38;
+  --giornata-l-muted: 0.58;
   --giornata-l-border: 0.6;
   --giornata-l-admon-border: 0.55;
 }
@@ -73,33 +85,39 @@
    accent stays the global brand accent. */
 .g-c-mode-mono {
   --giornata-mode-text-offset: 0;
+  --giornata-mode-heading-offset: 0;
   --giornata-mode-border-offset: 0;
   --giornata-mode-accent-color: var(--giornata-accent);
 }
 
-/* complement: text/border/accent rotate 180° from the scheme hue.
+/* complement: text/heading/border/accent rotate 180° from the scheme hue.
    accent L/C derive from the brand accent knobs so mode accents match the
    brand accent's perceptual weight and retune automatically in dark mode. */
 .g-c-mode-complement {
   --giornata-mode-text-offset: 180;
+  --giornata-mode-heading-offset: 180;
   --giornata-mode-border-offset: 180;
   --giornata-mode-accent-color: oklch(
     var(--giornata-accent-l) var(--giornata-accent-c) calc(var(--giornata-scheme-hue) + 180)
   );
 }
 
-/* analogous: border/accent shift +30° (cool side). Subtle sibling feel. */
+/* analogous: heading/border/accent shift +30° (cool side); body text keeps
+   the scheme hue. Subtle sibling feel. */
 .g-c-mode-analogous {
   --giornata-mode-text-offset: 0;
+  --giornata-mode-heading-offset: 30;
   --giornata-mode-border-offset: 30;
   --giornata-mode-accent-color: oklch(
     var(--giornata-accent-l) var(--giornata-accent-c) calc(var(--giornata-scheme-hue) + 30)
   );
 }
 
-/* triadic: border/accent shift +120°. Three-color pop. */
+/* triadic: heading/border/accent shift +120°; body text keeps the scheme
+   hue. Three-color pop. */
 .g-c-mode-triadic {
   --giornata-mode-text-offset: 0;
+  --giornata-mode-heading-offset: 120;
   --giornata-mode-border-offset: 120;
   --giornata-mode-accent-color: oklch(
     var(--giornata-accent-l) var(--giornata-accent-c) calc(var(--giornata-scheme-hue) + 120)

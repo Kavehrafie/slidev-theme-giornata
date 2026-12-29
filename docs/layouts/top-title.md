@@ -12,6 +12,7 @@ A default slot is provided for content that appears before a named slot. This co
 
 - `layout: top-title` (required).
 - `color:` (optional) can be any of the [color scheme](/colors) options. If not provided, the default color is `light`.
+- `colorScope:` (optional) decides what the `color` scheme paints. `band` (default) colors only the title band and leaves the content area on the default `white` scheme. `slide` colors the whole slide — background, text and headings — and steps the title band to the scheme's secondary tone (`--giornata-bg-code-color`) with a hairline border, so it still reads as a header.
 - `align:` (optional) determines the text alignment of the title. The options are `l` for left, `c` for center, or `r` for right. The default is `l`.
 
 Example:
@@ -101,3 +102,23 @@ See this has no title, but still has a color band.
 ```
 
 <img src="/screenshots/17.png" alt="Cover slide example" width="600" style="border: 1px solid #ccc;"/>
+
+### Color the whole slide
+
+`colorScope: slide` moves the scheme from the band to the slide background. Content text, captions and headings pick up the scheme's [text hierarchy](/colors#text-hierarchy) instead of the default black on white.
+
+```md
+---
+layout: top-title
+color: indigo
+colorScope: slide
+---
+
+:: title ::
+
+# This is `top-title` with `colorScope: slide`
+
+:: content ::
+
+The scheme paints the whole slide; the title band takes the scheme's secondary tone.
+```

@@ -51,16 +51,62 @@ Each color has one scheme. The appearance adapts to the Slidev mode:
 Each scheme sets the following CSS vars:
 
 ```css
---giornata-bg-color
---giornata-bg-code-color
---giornata-fg-code-color
---giornata-fg-color
---giornata-text-color
---giornata-border-color
---giornata-highlight-color
+--giornata-bg-color /* slide / panel background */
+--giornata-bg-code-color; /* inline code background */
+--giornata-fg-code-color; /* inline code text */
+--giornata-heading-color; /* anchor of the heading ramp (h2's tone) */
+--giornata-h1-color; /* … through --giornata-h6-color — per-level heading tones, see Text hierarchy */
+--giornata-fg-color; /* alias of --giornata-text-color */
+--giornata-text-color; /* body copy — a darker, less saturated tone */
+--giornata-muted-color; /* captions, cites, secondary text */
+--giornata-border-color;
+--giornata-highlight-color; /* accents — brand accent, or rotated by color-mode */
 ```
 
 which contains values for these options which might go well together in a monochromatic scheme.
+
+### Text hierarchy
+
+Headings, body text and muted text are three distinct tones of the same scheme hue, so a colored
+scheme reads as *colored text* — not gray text on a tinted background:
+
+| Level   | Var                        | Per-color scheme (light mode)                | Use                                      |
+| ------- | -------------------------- | -------------------------------------------- | ---------------------------------------- |
+| Heading | `--giornata-heading-color` | full chroma, `--giornata-l-heading` (0.40)   | anchor of the heading ramp (`h2`'s tone) |
+| Text    | `--giornata-text-color`    | chroma × 0.6, `--giornata-l-text` (0.38)     | paragraphs, lists, inline text            |
+| Muted   | `--giornata-muted-color`   | chroma × 0.4, `--giornata-l-muted` (0.58)    | `figcaption`, `.g-c-cite`, quote attributions |
+
+#### Heading ramp (h1 → h6)
+
+Headings don't share one color: each level binds its own var, derived from `--giornata-heading-color`
+by CSS relative color syntax. Value steps per level toward lower contrast — `h1` one step *stronger*
+than the anchor, `h6` four steps *softer* — and chroma eases off (× 1 → × 0.8) so smaller headings sit
+back. The direction is set by `--giornata-heading-step`: positive on light backgrounds (smaller
+headings get lighter), negative on dark ones (smaller headings get darker). `html.dark` and the dark
+base schemes (`black`, `dark`, `navy`) flip the sign for you.
+
+| Level | Var                    | Lightness (light mode)           | Chroma     |
+| ----- | ---------------------- | -------------------------------- | ---------- |
+| `h1`  | `--giornata-h1-color`  | anchor − step (0.36)             | × 1        |
+| `h2`  | `--giornata-h2-color`  | anchor (0.40)                    | × 1        |
+| `h3`  | `--giornata-h3-color`  | anchor + step (0.44)             | × 0.95     |
+| `h4`  | `--giornata-h4-color`  | anchor + 2 × step (0.48)         | × 0.9      |
+| `h5`  | `--giornata-h5-color`  | anchor + 3 × step (0.52)         | × 0.85     |
+| `h6`  | `--giornata-h6-color`  | anchor + 4 × step (0.56)         | × 0.8      |
+
+`.slidev-layout h1`–`h6` bind to these on their own; everything else inherits the text var from
+`.slidecolor`. The whole ramp follows the color-mode's **heading hue offset** (see below), so
+`color-mode: triadic` turns every heading to the triad color while body text stays on the scheme
+hue. The lightness targets and the step live in `styles/theme-tokens.css` (`html.dark` retunes
+them in `styles/dark-mode.css`), so one override shifts a whole level — or the ramp's steepness —
+across every scheme:
+
+```css
+:root {
+  --giornata-l-muted: 0.62; /* lighter captions everywhere */
+  --giornata-heading-step: 0.06; /* a steeper h1 → h6 ramp */
+}
+```
 
 To apply the theme to a element you simply add the `giornata-{name}-scheme` class to the element and then add another class which binds the CSS vars as you like.
 
@@ -158,16 +204,16 @@ The relational palette uses CSS relative color syntax (`oklch(from var(--x) ...)
 
 ## Color modes
 
-Every scheme can be retuned by an optional `color-mode` parameter. The scheme's base hue stays the same; what changes is how text, border, and accent hues relate to that base.
+Every scheme can be retuned by an optional `color-mode` parameter. The scheme's base hue stays the same; what changes is how headings, body text, border, and accent hues relate to that base.
 
-| Mode             | text hue offset | border/accent hue offset   | Use               |
-| ---------------- | --------------- | -------------------------- | ----------------- |
-| `mono` (default) | 0°              | 0° (accent = global brand) | Maximum cohesion  |
-| `complement`     | 180°            | 180°                       | Maximum contrast  |
-| `analogous`      | 0°              | +30°                       | Soft sibling feel |
-| `triadic`        | 0°              | +120°                      | Three-color pop   |
+| Mode             | text hue offset | heading hue offset | border/accent hue offset   | Use               |
+| ---------------- | --------------- | ------------------ | -------------------------- | ----------------- |
+| `mono` (default) | 0°              | 0°                 | 0° (accent = global brand) | Maximum cohesion  |
+| `complement`     | 180°            | 180°               | 180°                       | Maximum contrast  |
+| `analogous`      | 0°              | +30°               | +30°                       | Soft sibling feel |
+| `triadic`        | 0°              | +120°              | +120°                      | Three-color pop   |
 
-In mono mode the highlight color is the global `--giornata-accent` (your brand color). In every other mode the highlight rotates with the scheme's hue, so the relational system is active end-to-end.
+In mono mode the highlight color is the global `--giornata-accent` (your brand color). In every other mode the highlight rotates with the scheme's hue, so the relational system is active end-to-end. Headings follow the **heading/accent** offset (the whole h1 → h6 ramp rotates together, in step with `--giornata-border-color` and `--giornata-highlight-color`), while body and muted text follow the **text** offset — so `complement` on a `red` slide gives green headings *and* green body text, but `analogous` and `triadic` move only the headings and accents, leaving reading copy on the scheme hue.
 
 ### On slides
 

@@ -172,7 +172,7 @@ const has_attribution = !!slots.author || props.author != null
      otherwise make an absolute small size read BIGGER than the quote face */
   font-size: 0.75em;
   font-family: var(--giornata-main-font);
-  color: color-mix(in srgb, var(--giornata-text-color) 82%, transparent);
+  color: var(--giornata-muted-color);
 }
 
 .quote-attrib em {

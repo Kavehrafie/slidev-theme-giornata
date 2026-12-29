@@ -3,9 +3,16 @@ import { computed } from 'vue'
 import { compute_alignment, compute_color_scheme, compute_margin_class } from '../layoutHelper'
 
 const props = withDefaults(
-  defineProps<{ color?: string; colorMode?: string; align?: string; margin?: string }>(),
+  defineProps<{
+    color?: string
+    colorMode?: string
+    colorScope?: string
+    align?: string
+    margin?: string
+  }>(),
   {
     color: 'light',
+    colorScope: 'band',
     align: 'l',
     margin: 'normal',
   },
@@ -16,6 +23,17 @@ const alignment = computed(() => compute_alignment(props.align))
 const colorscheme = computed(() => compute_color_scheme(props.color, props.colorMode))
 
 const marginClass = computed(() => compute_margin_class(props.margin))
+
+// `colorScope` decides what the scheme paints. `band` (default) colors only
+// the title strip and leaves the content on the default white scheme; `slide`
+// colors the whole slide, with the title strip stepped to the scheme's
+// secondary bg so it still reads as a header.
+const slideScope = computed(() => props.colorScope === 'slide')
+const bandStyle = computed(() =>
+  slideScope.value
+    ? { background: 'var(--giornata-bg-code-color)', borderBottom: '1px solid var(--giornata-border-color)' }
+    : undefined,
+)
 </script>
 <template>
   <div v-if="alignment == 'error'" class="slidev-layout default error">
@@ -41,9 +59,13 @@ const marginClass = computed(() => compute_margin_class(props.margin))
        (absolute, inset 0). Without it the root is auto-height, the inner
        h-full column cannot resolve, and the whole layout stays
        content-sized — which is why tall images overflowed the slide. -->
-  <div v-else class="h-full">
+  <div v-else class="h-full" :class="slideScope && ['slidecolor', colorscheme]">
     <div class="flex flex-col h-full w-full">
-      <div class="w-full h-fit min-h-13 pt-2 pb-2 slidecolor" :class="colorscheme">
+      <div
+        class="w-full h-fit min-h-13 pt-2 pb-2"
+        :class="!slideScope && ['slidecolor', colorscheme]"
+        :style="bandStyle"
+      >
         <div class="slidev-layout toptitle title p-0 pt-0 ml-6 mr-6 mt-auto mb-auto" :class="alignment">
           <slot name="title" />
         </div>

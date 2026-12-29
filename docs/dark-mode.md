@@ -50,9 +50,22 @@ The theme's CSS variables are redefined in dark mode to ensure proper contrast:
 
 ```css
 /* Light mode (default) */
---giornata-bg-color: /* light background */ --giornata-text-color: /* dark text */ /* Dark mode (html.dark) */
-  --giornata-bg-color: /* dark background */ --giornata-text-color: /* light text */;
+--giornata-bg-color: /* light background */
+--giornata-heading-color: /* dark, full-chroma heading */
+--giornata-text-color: /* dark text */
+--giornata-muted-color: /* captions / secondary text */
+
+/* Dark mode (html.dark) */
+--giornata-bg-color: /* dark background */
+--giornata-heading-color: /* light heading */
+--giornata-text-color: /* light text */
+--giornata-muted-color: /* dimmer light text */
 ```
+
+Per-color schemes don't need hand-written overrides: their OKLCH formulas read lightness from the
+`--giornata-l-*` targets in `styles/theme-tokens.css`, and `styles/dark-mode.css` just retunes
+those targets under `html.dark`. Only the neutral base schemes (`white`, `black`, `dark`, `light`,
+`navy`, `navy-light`) get explicit dark blocks there.
 
 ## Conditional Content with LightOrDark
 
