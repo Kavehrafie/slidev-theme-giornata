@@ -65,7 +65,9 @@ The theme's CSS variables are redefined in dark mode to ensure proper contrast:
 Per-color schemes don't need hand-written overrides: their OKLCH formulas read lightness from the
 `--giornata-l-*` targets in `styles/theme-tokens.css`, and `styles/dark-mode.css` just retunes
 those targets under `html.dark`. Only the neutral base schemes (`white`, `black`, `dark`, `light`,
-`navy`, `navy-light`) get explicit dark blocks there.
+`navy`, `navy-light`) get explicit dark blocks there. The [heading ramp](/colors#heading-ramp-h1-h6)
+flips with them: `--giornata-heading-step` goes negative in dark mode, so smaller headings step
+*darker* instead of lighter.
 
 ## Conditional Content with LightOrDark
 
